@@ -12,6 +12,7 @@ import {
   convertSftpFileInfo,
   extractErrorDetails,
   getErrorMessage,
+  getFtpAccessOptions,
 } from "./server";
 import { englishLocale } from "@/i18n/config";
 
@@ -65,16 +66,7 @@ function getActionCopy(locale = "zh-CN") {
 
 async function testFtpConnection(config: FtpConfig): Promise<TestResult[]> {
   const results: TestResult[] = [];
-  const {
-    host,
-    port,
-    username,
-    password,
-    remotePath,
-    ftpsMode,
-    timeout = 30000,
-    locale = "zh-CN",
-  } = config;
+  const { host, port, remotePath, timeout = 30000, locale = "zh-CN" } = config;
   const copy = getActionCopy(locale);
 
   const addResult = (
@@ -90,18 +82,7 @@ async function testFtpConnection(config: FtpConfig): Promise<TestResult[]> {
   const client = new ftp.Client(timeout);
   try {
     try {
-      const isImplicit = config.protocol === "ftps" && ftpsMode === "implicit";
-      await client.access({
-        host,
-        port,
-        user: username || "anonymous",
-        password: password || "anonymous@",
-        secure: isImplicit ? "implicit" : config.protocol === "ftps",
-        secureOptions:
-          config.protocol === "ftps"
-            ? { rejectUnauthorized: config.skipCertVerify === true }
-            : undefined,
-      });
+      await client.access(getFtpAccessOptions(config));
       addResult(
         copy.authStep,
         "success",

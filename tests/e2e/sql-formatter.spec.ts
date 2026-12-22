@@ -61,7 +61,7 @@ test.describe("SQL 结果状态", () => {
 
     await input.fill("select '");
     await format.click();
-    await expect(page.getByRole("alert")).toContainText(
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
       "检查 SQL 语法和所选方言"
     );
     await expect(input).toBeFocused();
@@ -71,7 +71,7 @@ test.describe("SQL 结果状态", () => {
     ).toHaveCount(0);
 
     await input.fill("select 3;");
-    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
     await format.click();
     await expect(output).toHaveValue("SELECT\n  3;");
   });

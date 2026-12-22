@@ -5,7 +5,7 @@ import { POST } from "@/app/api/tools/mcp-tester/route";
 import {
   formSchema,
   type FormValues,
-} from "@/app/(zh)/tools/api-tester/components/ApiRequestForm";
+} from "@/app/(zh)/tools/api-tester/request-schema";
 import {
   readRegistryConfigs,
   writeRegistryConfigs,

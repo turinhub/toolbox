@@ -211,3 +211,34 @@ GitHub 当前开放 31 条告警，涉及 Next.js、Undici、DOMPurify、KaTeX �
 - [Zod 安全公告](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)与[官方迁移说明](https://zod.dev/v4/changelog)
 - [KaTeX 安全公告](https://github.com/advisories/GHSA-238p-pmpm-9mq7)
 - [Glob 安全公告](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4)与[Minimatch 安全公告](https://github.com/advisories/GHSA-g3hv-75wg-m249)
+
+## Dependabot 安全修复（2026-12-22）
+
+修复前，默认分支 `ad3df0c` 有 25 条未关闭告警（4 高危、21 中危），按 GHSA 去重后为 18 项。Next.js 的 7 项公告在清单和锁文件中各计一次。npm 官方源审计还识别出一项 [cross-spawn Windows 命令注入公告](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)，以及同一 semver 公告影响的 7.x 版本。
+
+### 版本选择
+
+| 依赖                        | 原锁定版本          | 修复版本     | 说明                                                                                               |
+| --------------------------- | ------------------- | ------------ | -------------------------------------------------------------------------------------------------- |
+| Next.js、eslint-config-next | 16.4.1              | 16.4.5       | 同步更新框架、SWC 和 ESLint 插件，保留 typescript-eslint 8.49.0                                    |
+| basic-ftp                   | 6.2.2               | 6.2.6        | 修复登录、目录解析和[目录下载](https://github.com/patrickjuchli/basic-ftp/releases/tag/v6.2.6)问题 |
+| cross-spawn                 | 7.0.6               | 7.1.1        | 限定 7.x，覆盖 MCP SDK 和 ESLint 的依赖路径                                                        |
+| DOMPurify                   | 3.4.17              | 3.5.0        | 保留 Mermaid 11 和 KaTeX 0.18.2                                                                    |
+| Glob                        | 14.0.2              | 14.0.6       | 更新 Sucrase 的文件匹配依赖                                                                        |
+| Minimatch                   | 11.0.1              | 11.0.10      | 11.0.8 仍受[缓存问题](https://github.com/advisories/GHSA-3924-r96c-gp9w)影响，保留原 3.x 分支      |
+| semver                      | 6.3.1、7.7.4、7.8.5 | 6.3.2、7.8.6 | 按主版本分别限制[受影响区间](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)                    |
+
+### FTP 回归
+
+连接测试曾反向处理“跳过证书校验”选项。测试和文件操作现在共用 FTPS 参数，默认校验证书。文件操作在认证失败时会关闭尚未交给调用方的连接，避免等待服务端超时。
+
+使用回环地址上的隔离 FTP 服务验证正常登录、错误密码、重新连接、目录浏览、上传、下载和清理。显式 FTPS 在不信任测试证书时默认拒绝连接，信任测试证书或明确选择跳过校验后传输成功。隐式 FTPS 仅验证选项映射。未使用外部 FTP 账号。
+
+### 验证记录
+
+- 使用 PNPM 10.18.3 冻结安装。对最终锁文件执行 npm 官方源全量和生产依赖审计，分别检查 916 和 653 个依赖条目，均为 0 个已知漏洞。
+- Node.js 22.23.4 下生产构建通过，生成 81 个静态页面。ESLint 无错误，保留 64 条警告。新增锁文件条目的 Node 引擎声明均兼容 20.9.0，未在 20.9.0 上实跑。
+- macOS 上使用 Node.js 20.16.0 和 24.24.0 验证 Sucrase 文件发现与编译、TypeScript ESTree 路径匹配、KaTeX 双格式渲染、cross-spawn 子进程传参和 semver 两个主版本的范围解析。未实测 Windows。
+- 首次对本机生产构建运行 Playwright，62/71 通过。8 项用例的定位器同时命中路由播报区或同名上传面板，已限定为主内容区和上传面板内的输入框。另 1 项复现了 JSON 编辑器回车保存后再次激活编辑按钮的问题，已阻止该次回车的默认动作，保留原有键盘断言。
+- Node.js 20.16.0 首次收集单测时，API 表单组件引入的 next-intl ES 模块无法由测试加载器直接加载。将原有请求校验规则移入独立模块后，20.16.0 和 22.23.4 均通过 69/69 项单测。
+- 最终生产构建在本机 Chromium 通过 71/71 项 Playwright 回归。通过临时测试密钥为本机 MCP 接口提供测试会话，未修改生产验证逻辑。另行检查中英文 API 表单，空 URL 被拒绝，模拟 GET 请求和响应体展示正常。

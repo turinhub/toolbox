@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- 升级 Next.js 和 eslint-config-next 至 `16.4.5`、basic-ftp 至 `6.2.6`，更新 DOMPurify、cross-spawn、Glob、Minimatch 和 semver 的安全版本约束。
+- FTPS 连接测试和文件浏览默认都校验证书，仅在明确勾选“跳过证书校验”时关闭校验。FTP 和 FTPS 认证失败后会释放连接。
+
+### Fixed
+
+- 修复 JSON 可视化编辑器按回车保存后立即重新进入编辑状态的问题，输入法组字期间保留回车和 Esc 的原有行为。
+
 ## [0.1.47] - 2026-10-08
 
 ### Changed
