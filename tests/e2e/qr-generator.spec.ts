@@ -1,10 +1,16 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAklEQVR4AewaftIAAAFsSURBVMXBAYrbQBAAwW6h/3+544FbWITOMU5AVfbCgw4edvJD5RMVO5WKoVKh8omKk03Fb1QWlYq/qfiNyjh42MkNlV3FrkJlVLyjsqvYnXyp4n84+ILKTkXlGwcPO7lR8U6FyqhYKq4q3jnZqHxCpWKoVAyVikXlbw4eZi98QWVU/IuDHyqLylBRGSoqVyqLypWKyqKistgLv1BZKobKqFhURoVKxVCp2KksFQcPO/mhUjFURsVQUdmpjIorlSuVO/bCDZWlYlGpUBkVKruKobJU7FQqDh52slEZFRUqQ2Wp2KksFSoqS8U7J5uKXcUdlV3FUqFyR+Xq5IfKJyoqVK5UKioWlVFRobI7eNjJpuI3KruKq4qh8qmDGyoqKipXKovKorKrWFTuHDzs5AsVKqNCZVSoVFxV7CrGyRdU3lG5o1IxVCpOblS8U7GoLCqj4k6FyqgYBw872ah8QqXiqkJF5apip1JhLzzoDwV27HztoIR2AAAAAElFTkSuQmCC",
   "base64"
 );
+
+function centerImageInput(page: Page) {
+  return page
+    .getByRole("tabpanel", { name: "上传图片", exact: true })
+    .getByLabel("上传图片", { exact: true });
+}
 
 test.describe("二维码结果状态", () => {
   test.beforeEach(async ({ page }) => {
@@ -17,7 +23,9 @@ test.describe("二维码结果状态", () => {
       .fill("https://example.com/current");
     await page.getByRole("tab", { name: "上传图片", exact: true }).click();
     await page.getByRole("button", { name: "生成二维码", exact: true }).click();
-    await expect(page.getByRole("alert")).toContainText("请先选择一张中心图片");
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "请先选择一张中心图片"
+    );
     await expect(
       page.getByRole("button", { name: "选择图片", exact: true })
     ).toBeFocused();
@@ -28,13 +36,13 @@ test.describe("二维码结果状态", () => {
       0
     );
 
-    await page.getByLabel("上传图片", { exact: true }).setInputFiles({
+    await centerImageInput(page).setInputFiles({
       name: "center.png",
       mimeType: "image/png",
       buffer: png,
     });
     await expect(page.getByAltText("已选择的中心图片")).toBeVisible();
-    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
     await page.getByRole("button", { name: "生成二维码", exact: true }).click();
     const image = page.getByAltText("生成的二维码", { exact: true });
     await expect(image).toBeVisible();
@@ -79,12 +87,14 @@ test.describe("二维码结果状态", () => {
     await expect(image).toBeVisible();
 
     await page.getByRole("tab", { name: "上传图片", exact: true }).click();
-    await page.getByLabel("上传图片", { exact: true }).setInputFiles({
+    await centerImageInput(page).setInputFiles({
       name: "broken.png",
       mimeType: "image/png",
       buffer: Buffer.from("not a PNG image"),
     });
-    await expect(page.getByRole("alert")).toContainText("无法读取图片");
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "无法读取图片"
+    );
     await expect(image).toHaveCount(0);
     await expect(generate).toBeEnabled();
   });
@@ -97,7 +107,7 @@ test.describe("二维码结果状态", () => {
     });
     await input.fill("A".repeat(10_000));
     await generate.click();
-    await expect(page.getByRole("alert")).toContainText(
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
       "缩短内容或调整容错级别"
     );
     await expect(
@@ -129,7 +139,7 @@ test.describe("二维码结果状态", () => {
       };
     });
     await page.getByRole("tab", { name: "上传图片", exact: true }).click();
-    await page.getByLabel("上传图片", { exact: true }).setInputFiles({
+    await centerImageInput(page).setInputFiles({
       name: "pending.png",
       mimeType: "image/png",
       buffer: png,
@@ -157,7 +167,7 @@ test.describe("二维码结果状态", () => {
   test("旧生成任务延迟加载中心图片时不能覆盖新结果", async ({ page }) => {
     await page.getByLabel("内容", { exact: true }).fill("old content");
     await page.getByRole("tab", { name: "上传图片", exact: true }).click();
-    await page.getByLabel("上传图片", { exact: true }).setInputFiles({
+    await centerImageInput(page).setInputFiles({
       name: "center.png",
       mimeType: "image/png",
       buffer: png,

@@ -494,7 +494,12 @@ export default function JsonVisualEditorPage() {
                 autoComplete="off"
                 spellCheck={false}
                 onKeyDown={e => {
-                  if (e.key === "Enter") handleSaveEdit();
+                  if (e.nativeEvent.isComposing) return;
+                  if (e.key === "Enter") {
+                    // 保存后焦点返回编辑按钮，避免同一次回车再次激活它。
+                    e.preventDefault();
+                    handleSaveEdit();
+                  }
                   if (e.key === "Escape") handleCancelEdit();
                 }}
               />

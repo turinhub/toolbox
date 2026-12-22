@@ -178,7 +178,7 @@ test.describe("color contrast analysis", () => {
 
     await input.fill("#invalid");
     await page.getByRole("button", { name: "分析颜色", exact: true }).click();
-    await expect(page.getByRole("alert")).toHaveText(
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
       "请输入六位十六进制颜色，例如 #4e79a7。"
     );
     await expect(input).toBeFocused();

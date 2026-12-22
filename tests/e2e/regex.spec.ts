@@ -60,14 +60,16 @@ test.describe("正则 P1 回归", () => {
 
   test("灾难回溯超时后输入仍可用，并能恢复到新结果", async ({ page }) => {
     await setRegex(page, "(a+)+$", "a".repeat(50_000) + "!");
-    await expect(page.getByRole("alert")).toContainText("超过 1 秒，已停止");
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "超过 1 秒，已停止"
+    );
     await expect(page.getByTestId("regex-match-list")).toHaveCount(0);
 
     await setRegex(page, "b", "abc");
     await expect(
       page.getByTestId("regex-highlight").locator("mark")
     ).toHaveText("b");
-    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
   });
 
   test("连续修改输入后只显示最新结果，语法错误清空结果", async ({ page }) => {
@@ -84,7 +86,7 @@ test.describe("正则 P1 回归", () => {
     ).toHaveText("b");
 
     await page.getByLabel("正则表达式", { exact: true }).fill("[");
-    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
     await expect(page.getByTestId("regex-highlight")).toHaveCount(0);
     await expect(page.getByTestId("regex-match-list")).toHaveCount(0);
   });
