@@ -25,11 +25,10 @@ export const extractErrorDetails = (error: unknown): Record<string, string> => {
   return details;
 };
 
-export async function connectFtp(config: FtpConfig): Promise<ftp.Client> {
-  const client = new ftp.Client(config.timeout || 30000);
+export function getFtpAccessOptions(config: FtpConfig): ftp.AccessOptions {
   const { host, port, username, password, ftpsMode } = config;
   const isImplicit = config.protocol === "ftps" && ftpsMode === "implicit";
-  await client.access({
+  return {
     host,
     port,
     user: username || "anonymous",
@@ -39,8 +38,18 @@ export async function connectFtp(config: FtpConfig): Promise<ftp.Client> {
       config.protocol === "ftps"
         ? { rejectUnauthorized: config.skipCertVerify !== true }
         : undefined,
-  });
-  return client;
+  };
+}
+
+export async function connectFtp(config: FtpConfig): Promise<ftp.Client> {
+  const client = new ftp.Client(config.timeout || 30000);
+  try {
+    await client.access(getFtpAccessOptions(config));
+    return client;
+  } catch (error) {
+    client.close();
+    throw error;
+  }
 }
 
 export async function connectSftp(config: FtpConfig): Promise<SftpClient> {
