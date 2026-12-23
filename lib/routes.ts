@@ -31,20 +31,15 @@ export type ToolCategory = {
   tools: ToolItem[];
 };
 
+type ToolCopy = Pick<ToolItem, "name" | "title" | "description" | "faq">;
+
 type BaseToolItem = {
   id: string;
   path: string;
   icon?: LucideIcon;
-  zh: {
-    name: string;
-    title: string;
-    description: string;
-  };
-  en?: {
-    name: string;
-    title: string;
-    description: string;
-  };
+  updatedAt?: string;
+  zh: ToolCopy;
+  en?: ToolCopy;
 };
 
 type BaseToolCategory = {
@@ -270,6 +265,58 @@ const baseToolCategories: BaseToolCategory[] = [
             "Test APIs with multiple HTTP methods, custom headers, request bodies, and saved cases.",
         },
         path: "/tools/api-tester",
+      },
+      {
+        id: "websocket-tester",
+        zh: {
+          name: "WebSocket 调试器",
+          title: "WebSocket 调试器",
+          description:
+            "从浏览器连接 WebSocket 服务，收发文本和 JSON 消息，查看握手耗时并配置心跳和自动重连",
+          faq: [
+            {
+              question: "为什么在 HTTPS 页面上无法连接 ws:// 地址？",
+              answer:
+                "在 HTTPS 页面上请使用服务端提供的 wss:// 地址。调试仅支持 ws:// 的本地服务时，可通过本地 HTTP 页面使用调试器。",
+            },
+            {
+              question: "心跳消息应该填什么？",
+              answer:
+                "调试器按设定间隔发送文本消息。请按服务端约定填写心跳内容，例如 ping 或一段 JSON。服务端没有约定心跳格式时，建议保持关闭。",
+            },
+            {
+              question: "连接地址和消息会保存在哪里？",
+              answer:
+                "调试器只在当前页面内存中保留地址和消息。浏览器直连你指定的服务，对方可能记录请求和消息，请避免输入敏感凭据。",
+            },
+          ],
+        },
+        en: {
+          name: "WebSocket Tester",
+          title: "WebSocket Tester",
+          description:
+            "Connect to a WebSocket server, exchange text and JSON messages, check handshake times, and configure heartbeats and automatic reconnection.",
+          faq: [
+            {
+              question:
+                "Why can't I connect to a ws:// URL from an HTTPS page?",
+              answer:
+                "Use the wss:// endpoint provided by the server. For a local server that only supports ws://, run the tester on a local HTTP page.",
+            },
+            {
+              question: "What should I send as a heartbeat?",
+              answer:
+                "The tester sends text at the interval you choose. Use the format your server expects, such as ping or a JSON message. Leave heartbeats off if the server doesn't specify a format.",
+            },
+            {
+              question: "Where does the tester store my URL and messages?",
+              answer:
+                "The tester keeps them in page memory only. Your browser connects directly to the server you choose. That server may log requests and messages, so avoid entering sensitive credentials.",
+            },
+          ],
+        },
+        path: "/tools/websocket-tester",
+        updatedAt: "2026-12-23",
       },
       {
         id: "mcp-tester",
@@ -730,8 +777,8 @@ function buildLocalizedTool(
     keywords: buildToolKeywords(localizedTool, categoryName, locale),
     longDescription,
     categoryName,
-    faq: buildToolFaq(localizedTool, locale),
-    updatedAt: SEO_UPDATED_AT,
+    faq: copy.faq ?? buildToolFaq(localizedTool, locale),
+    updatedAt: tool.updatedAt ?? SEO_UPDATED_AT,
   };
 }
 

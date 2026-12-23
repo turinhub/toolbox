@@ -50,6 +50,8 @@ for (const path of [
   "/en/tools",
   "/tools/docker-registry",
   "/en/tools/docker-registry",
+  "/tools/websocket-tester",
+  "/en/tools/websocket-tester",
 ]) {
   test(`${path}: serves correct canonical, alternates and structured data`, async ({
     page,
@@ -110,6 +112,8 @@ test("robots and every sitemap URL use the expected origin", async ({
   const sitemapResponse = await request.get("/sitemap.xml");
   expect(sitemapResponse.ok()).toBe(true);
   const xml = await sitemapResponse.text();
+  expect(xml).toContain(`<loc>${origin}/tools/websocket-tester</loc>`);
+  expect(xml).toContain(`<loc>${origin}/en/tools/websocket-tester</loc>`);
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>|href="([^"]+)"/g)].map(
     match => match[1] ?? match[2]
   );

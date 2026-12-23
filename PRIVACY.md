@@ -12,11 +12,13 @@ Local processing does not mean the whole page is offline. Markdown to WeChat pre
 
 ## Browser network tools
 
-Examples include API Tester, OpenAI Checker, and S3 Checker's browser mode.
+Examples include API Tester, WebSocket Tester, OpenAI Checker, and S3 Checker's browser mode.
 
 These tools send requests from your browser to the endpoint you enter. Request URLs, headers, bodies, API keys, and responses are handled by your browser and the remote service you choose.
 
 API Tester saves test cases in the current browser's `localStorage`, including headers and request bodies as entered. OpenAI Checker omits its API key when saving a configuration. Treat saved headers, bodies, and URLs as sensitive if they contain tokens or private content.
+
+WebSocket Tester connects directly from your browser to the endpoint you select when you click Connect. Optional heartbeats and automatic reconnection are off by default. The tester keeps the endpoint URL, settings, and message history in page memory. It does not add them to the page URL, save them in browser storage, or send them to the project backend or analytics. The remote server may receive applicable cookies and log the request and messages, including heartbeats. Avoid entering secrets in URLs or messages.
 
 ## Server-assisted tools
 
