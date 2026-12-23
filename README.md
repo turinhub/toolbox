@@ -7,10 +7,12 @@ Live site: [toolbox.turinhub.com](https://toolbox.turinhub.com)
 
 ## Features
 
-- Developer tools: JSON formatter, JSON visual editor, SQL formatter, XML formatter, JWT, Base64, URL codec, API tester, MCP tester, regex tester, UUID generator.
+- Developer tools: JSON formatter, JSON visual editor, SQL formatter, XML formatter, JWT, Base64, URL codec, API tester, WebSocket tester, MCP tester, regex tester, UUID generator.
 - Image and design tools: SVG renderer, Mermaid renderer, image to ICO, QR generator, color palette.
 - AI and network tools: prompt optimizer, OpenAI-compatible API checker, domain checker, S3 checker, FTP/FTPS/SFTP checker, Docker Registry browser.
 - Utility tools: text compare, Markdown to WeChat, Chinese to pinyin, number to Chinese, timestamp converter, time calculator, math calculator, calendar, GPU VRAM calculator, database storage calculator.
+
+WebSocket Tester connects directly from your browser to a WebSocket server. You can inspect handshake times, exchange text and JSON messages, and configure application-level heartbeats and automatic reconnection. Use a `wss://` endpoint on HTTPS pages.
 
 Domain Checker accepts a domain or HTTP / HTTPS URL and independently checks DNS, TLS certificates, RDAP registration data, redirects, and response headers from the deployment server. URLs retain their port, path, and query. Registration availability and browser page-load performance are not inferred from these results.
 

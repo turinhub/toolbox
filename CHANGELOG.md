@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 新增中英文 WebSocket 调试器，支持浏览器直连、握手计时、文本与 JSON 消息收发、消息记录筛选、应用层心跳和自动重连。连接配置和消息仅保留在当前页面内存中。
+
 ### Security
 
 - 升级 Next.js 和 eslint-config-next 至 `16.4.5`、basic-ftp 至 `6.2.6`，更新 DOMPurify、cross-spawn、Glob、Minimatch 和 semver 的安全版本约束。

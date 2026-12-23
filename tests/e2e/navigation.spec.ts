@@ -1,4 +1,17 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function openHomeAndCollapseSidebar(page: Page) {
+  // 最近使用列表只在客户端挂载后渲染，避免在全局快捷键监听注册前发出按键。
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "toolbox-recent-tools",
+      JSON.stringify(["/tools/websocket-tester"])
+    );
+  });
+  await page.goto("/");
+  await expect(page.locator("#recent-tools-title")).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+b");
+}
 
 test.describe("navigation smoke tests", () => {
   test("home page links to the tools directory", async ({ page }) => {
@@ -31,6 +44,9 @@ test.describe("navigation smoke tests", () => {
     await expect(
       mainContent.getByRole("link", { name: /JSON 格式化/ })
     ).toHaveAttribute("href", "/tools/json-formatter");
+    await expect(
+      mainContent.getByRole("link", { name: /^WebSocket 调试器/ })
+    ).toHaveAttribute("href", "/tools/websocket-tester");
 
     await page.goto("/tools/base64");
     await expect(
@@ -43,8 +59,7 @@ test.describe("navigation and directory regression", () => {
   test("collapsed categories open a keyboard-accessible menu and navigate", async ({
     page,
   }) => {
-    await page.goto("/");
-    await page.keyboard.press("ControlOrMeta+b");
+    await openHomeAndCollapseSidebar(page);
     const category = page.getByRole("button", {
       name: "开发者工具",
       exact: true,
@@ -69,8 +84,7 @@ test.describe("navigation and directory regression", () => {
   test("mobile navigation remains complete after the desktop sidebar was collapsed", async ({
     page,
   }) => {
-    await page.goto("/");
-    await page.keyboard.press("ControlOrMeta+b");
+    await openHomeAndCollapseSidebar(page);
     await expect(
       page.getByRole("button", { name: "开发者工具", exact: true })
     ).toHaveAttribute("aria-haspopup", "menu");
@@ -167,6 +181,9 @@ test.describe("navigation and directory regression", () => {
     await expect(
       main.getByRole("link", { name: "System and Network", exact: true })
     ).toHaveAttribute("href", "/en/tools?category=network");
+    await expect(
+      main.getByRole("link", { name: /^WebSocket Tester/ })
+    ).toHaveAttribute("href", "/en/tools/websocket-tester");
     await main
       .getByRole("searchbox", { name: "Search tools", exact: true })
       .fill("uuid");
